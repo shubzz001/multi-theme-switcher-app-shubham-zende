@@ -1,7 +1,4 @@
-
-
-
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 
 interface Product {
@@ -16,17 +13,29 @@ interface Product {
 const Home = () => {
     const [products, setProducts] = useState<Product[]>([]);
 
+    // console.log(products)
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
     useEffect(() => {
-        axios
-            .get<Product[]>('https://fakestoreapi.com/products')
-            .then((response) => setProducts(response.data))
-            .catch((error) => console.error('Error fetching products:', error));
+        axios.get<Product[]>('https://fakestoreapi.com/products')
+            .then((res) => {
+                setProducts(res.data);
+                setLoading(false);
+            })
+            .catch(() => {
+                setError('Failed to load products');
+                setLoading(false);
+            });
     }, []);
 
     return (
         <div className="px-4 pt-25 py-6 space-y-8">
             <h2 className="text-3xl font-bold text-center">Welcome to the Multi-Theme App</h2>
 
+            <h5 className="text-center max-w-2xl mx-auto">
+                This is a sample paragraph to display the typography and layout behavior of different themes.
+            </h5>
 
 
             <div className="flex justify-center">
@@ -34,6 +43,9 @@ const Home = () => {
                     Explore More
                 </button>
             </div>
+            {loading && <p className="text-center">Loading...</p>}
+            {error && <p className="text-center text-red-500">{error}</p>}
+
 
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 {products.map((product) => (
